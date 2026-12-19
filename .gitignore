@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.env
+
+# Project data & generated artifacts
+debug/
+output/
+input/*
+!input/put_your_scanned_images_here.txt
+
+# Personal / local notes
+INTERNSHIP_REPORT_CONTEXT.md
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
