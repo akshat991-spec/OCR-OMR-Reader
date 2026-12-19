@@ -35,6 +35,8 @@ def align_sheet_part1(image):
     using Affine Transform based on 3 reference anchors (TR, BL, BR).
     Uses dynamic y-sorting within left/right column bounds.
     """
+    if image is None or image.size == 0:
+        raise ValueError("Empty image provided for Part-I alignment")
     h, w = image.shape[:2]
     if w != 1024:
         scale = 1024.0 / w
@@ -69,6 +71,8 @@ def align_sheet_part3(image):
     using Perspective Transform based on 4 reference anchors (TL, TR, BL, BR).
     Uses dynamic y-sorting within left/right column bounds.
     """
+    if image is None or image.size == 0:
+        raise ValueError("Empty image provided for Part-III alignment")
     h, w = image.shape[:2]
     if w != 1024:
         scale = 1024.0 / w

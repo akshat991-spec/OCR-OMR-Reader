@@ -95,4 +95,3 @@ def read_regular_ex(image, reg_coord, ex_coord):
         return "Ex"
     else:
         return "BLANK"
-    return "BLANK"

@@ -111,7 +111,7 @@ class OMRBubbleDetector:
 # ==============================================================================
 class CrossValidator:
     """
-    Cross-checks OMR bubble detections against CNN HTR predictions.
+    Cross-checks OMR bubble detections against Tesseract HTR predictions.
     Resolves minor systematic confusions, flags major mismatches, and outputs
     auditable extraction results.
     """
@@ -146,8 +146,8 @@ class CrossValidator:
         Returns: (validated_string, status_string, warning_string)
         """
         # Apply letter→digit corrections (e.g. S→5, O→0)
-        cleaned_htr = self.apply_digit_corrections(htr_val, field_name).upper()
-        cleaned_omr = omr_val.upper()
+        cleaned_htr = self.apply_digit_corrections(htr_val or "", field_name).upper()
+        cleaned_omr = (omr_val or "").upper()
 
         # Strip OMR placeholders for comparison
         clean_omr = cleaned_omr.replace("?", "").replace("X", "").replace("_", "")

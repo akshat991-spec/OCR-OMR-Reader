@@ -3,7 +3,7 @@ import cv2
 import pandas as pd
 import numpy as np
 from datetime import datetime
-from flask import Flask, request, jsonify, send_file, render_template_string
+from flask import Flask, request, jsonify, send_file
 from werkzeug.utils import secure_filename
 import io
 
@@ -41,6 +41,8 @@ def process_files(files, sheet_type_filter):
             continue
             
         filename = secure_filename(file.filename)
+        if not filename:
+            continue
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
         file.save(filepath)
         
@@ -149,9 +151,15 @@ def merge_csvs():
     eval_file = request.files['evaluator_csv']
     
     try:
-        df_cand = pd.read_csv(cand_file)
-        df_eval = pd.read_csv(eval_file)
-        
+        df_cand = pd.read_csv(cand_file, dtype={'Barcode': str})
+        df_eval = pd.read_csv(eval_file, dtype={'Barcode': str})
+
+        if 'Barcode' not in df_cand.columns or 'Barcode' not in df_eval.columns:
+            return jsonify({"error": "Both CSV files must contain a 'Barcode' column"}), 400
+
+        df_cand['Barcode'] = df_cand['Barcode'].fillna('').astype(str)
+        df_eval['Barcode'] = df_eval['Barcode'].fillna('').astype(str)
+
         # Outer join on Barcode
         merged_df = pd.merge(df_cand, df_eval, on="Barcode", how="outer", suffixes=('_Cand', '_Eval'))
         
@@ -169,4 +177,4 @@ def merge_csvs():
         return jsonify({"error": str(e)}), 500
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    app.run(debug=False, host='127.0.0.1', port=5000)

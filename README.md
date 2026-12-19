@@ -1,6 +1,6 @@
 # Alphanumeric OMR & Handwritten OCR Evaluation Pipeline
 
-A high-precision image processing and computer vision pipeline designed to scan, classify, decode, and validate candidate data sheets (Part-I) and evaluation marks sheets (Part-III). This pipeline uses OpenCV for anchor-based alignment, OMR bubble intensity analysis, and ML engines (EasyOCR/PaddleOCR) for handwritten text recognition (HTR), with built-in audit cross-validation.
+A high-precision image processing and computer vision pipeline designed to scan, classify, decode, and validate candidate data sheets (Part-I) and evaluation marks sheets (Part-III). This pipeline uses OpenCV for anchor-based alignment and OMR bubble intensity analysis, Tesseract OCR (`pytesseract`) as the primary handwritten text recognition (HTR) engine (with optional PaddleOCR/EasyOCR fallbacks), and a Flask web interface with built-in audit cross-validation.
 
 ---
 
@@ -11,10 +11,11 @@ A high-precision image processing and computer vision pipeline designed to scan,
   - **Part-III (Evaluation Sheets)**: Aligned via 4 circular anchors.
 - **Barcode Auto-Decoding**: Uses `pyzbar` with multiple fallback image preprocessors (CLAHE, upsampling, Otsu binarization) to decode sheet barcodes.
 - **Color Dropout & Intensity-based OMR**: Filters out red/pink gridlines and evaluates bubble shading column-by-column, resolving double-shading issues.
-- **Dynamic OCR/HTR Engine Integration**: Supports multiple machine learning backends for handwritten text recognition:
-  - **PaddleOCR** (High-accuracy fallback)
-  - **EasyOCR** (Standard fallback)
-  - **OMR-Assisted Precision Fallback** (Used when no external ML libraries are present)
+- **Dynamic OCR/HTR Engine Integration**: Supports multiple backends for handwritten text recognition:
+  - **Tesseract OCR (`pytesseract`)** (Primary engine — char-by-char and word mode)
+  - **PaddleOCR** (Optional fallback)
+  - **EasyOCR** (Optional fallback)
+  - **OMR-Assisted Precision Fallback** (Used when no external OCR engine is available)
 - **Cross-Validation & Audit System**: Digit-by-digit validation comparing OMR readings with handwritten inputs, resolving conflicts, and outputting consolidated results.
 - **Date-based Auditable CSV Output**: Consolidates results into a single daily report named `[DD_MM_YYYY].csv` (or `[DD_MM_YYYY]_validated.csv` for the unified pipeline).
 
@@ -25,10 +26,17 @@ A high-precision image processing and computer vision pipeline designed to scan,
 ```
 Project-1/
 │
+├── app.py                    # Flask web server & REST API endpoints
 ├── config.py                 # Centralized pipeline variables & thresholds
 ├── main.py                   # Consolidated batch execution pipeline
 ├── unified_pipeline.py       # Full unified orchestrator & validation runner
 ├── requirements.txt          # Python dependencies
+│
+├── static/                   # Web UI (HTML, CSS, JS, favicon)
+│   ├── index.html
+│   ├── styles.css
+│   ├── script.js
+│   └── favicon.png
 │
 ├── sheets/
 │   ├── part1_config.py       # Coordinates for Part-I (Candidate) fields
@@ -99,6 +107,16 @@ python unified_pipeline.py
 ```
 - Place input scans/PDFs inside the `Project-1/input/` directory.
 - **Output**: Logs audit results, lists flagged discrepancies (e.g. OMR vs. HTR mismatches) on the console, and writes the consolidated auditable CSV to `output/[DD_MM_YYYY]_validated.csv`.
+
+---
+
+### Option C: Web Interface (`app.py`)
+Start the Flask web app to upload sheets via drag-and-drop, generate CSVs, and merge candidate + evaluator reports in the browser:
+
+```bash
+python app.py
+```
+Then open `http://127.0.0.1:5000` in your browser.
 
 ---
 

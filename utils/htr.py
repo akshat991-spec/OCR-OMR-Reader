@@ -85,13 +85,20 @@ def _read_field_char_by_char(aligned_image, bbox, num_chars: int):
     """
     import pytesseract  # type: ignore
 
+    if num_chars <= 0:
+        return ""
+
     x, y, w, h = bbox[:4]
     crop = aligned_image[y:y+h, x:x+w]
+    if crop.size == 0:
+        return ""
 
     # Step 1: Global binarization on the full crop (scale=4 for good resolution)
     binary_full = _preprocess_full_crop(crop, scale=4)
     bh, bw = binary_full.shape
     scaled_cell_w = bw // num_chars
+    if scaled_cell_w <= 6:
+        return "?" * num_chars
 
     digits = []
     psm_configs = [
@@ -106,6 +113,9 @@ def _read_field_char_by_char(aligned_image, bbox, num_chars: int):
         x1 = i * scaled_cell_w + 3
         x2 = (i + 1) * scaled_cell_w - 3
         cell_binary = binary_full[:, x1:x2]
+        if cell_binary.size == 0:
+            digits.append("?")
+            continue
 
         # Further upscale the already-binary cell for Tesseract
         ch, cw = cell_binary.shape
@@ -137,6 +147,8 @@ def _read_field_word(aligned_image, bbox, is_digit_field: bool):
 
     x, y, w, h = bbox[:4]
     crop = aligned_image[y:y+h, x:x+w]
+    if crop.size == 0:
+        return ""
     gray = crop[:, :, 2] if len(crop.shape) == 3 else crop
 
     big = cv2.resize(gray, (w * 4, h * 4), interpolation=cv2.INTER_CUBIC)
@@ -224,7 +236,7 @@ def extract_handwritten_text(aligned_image, bbox, expected_val_from_omr=None, fi
         try:
             if is_digit_field and (explicit_num_chars or expected_val_from_omr):
                 # Use char-by-char mode: priority to explicit_num_chars
-                num_chars = explicit_num_chars or len(expected_val_from_omr.replace("?", "0"))
+                num_chars = explicit_num_chars or len((expected_val_from_omr or "").replace("?", "0"))
                 result = _read_field_char_by_char(aligned_image, bbox, num_chars)
             elif is_digit_field:
                 # Word mode if OMR value not available

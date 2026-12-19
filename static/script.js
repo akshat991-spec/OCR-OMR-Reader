@@ -11,6 +11,15 @@ function formatBytes(bytes) {
     return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
 }
 
+function escapeHtml(str) {
+    return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function shortId(len = 8) {
     return Math.random().toString(36).slice(2, 2 + len).toUpperCase();
 }
@@ -89,7 +98,7 @@ function setupFileInput(flowName) {
                         <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
                         <polyline points="14 2 14 8 20 8"/>
                     </svg>
-                    <span title="${f.name}">${f.name}</span>
+                    <span title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
                 </span>
                 <span class="chip-meta">
                     <span class="chip-size">${formatBytes(f.size)}</span>
@@ -202,6 +211,7 @@ function setupProcessFlow(flowName, endpoint) {
             statusBar.classList.remove('hidden');
 
             // Switch button label to "Re-Generate" now that a CSV exists
+            genBtn.disabled = false;
             genBtn.innerHTML = `
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                 Re-Generate`;
@@ -292,8 +302,15 @@ function setupMergeFlow() {
             clearInterval(elapsedTimer);
 
             if (!res.ok) {
-                const err = await res.json();
-                throw new Error(err.error || res.statusText);
+                const rawErr = await res.text();
+                let msg = res.statusText;
+                try {
+                    const parsed = JSON.parse(rawErr);
+                    msg = parsed.error || msg;
+                } catch (_) {
+                    if (rawErr) msg = rawErr;
+                }
+                throw new Error(msg);
             }
 
             mergeFilename = getFilenameFromResponse(res, 'merged_report.csv');
@@ -315,7 +332,7 @@ function setupMergeFlow() {
 
             // Parse row count from CSV
             const text = await mergeBlob.text();
-            const lines = text.trim().split('\n').length - 1; // subtract header
+            const lines = text.trim() ? Math.max(0, text.trim().split('\n').length - 1) : 0; // subtract header
 
             // Re-create blob (already consumed text)
             mergeBlob = new Blob([text], { type: 'text/csv' });
@@ -347,8 +364,8 @@ function setupMergeFlow() {
     // New Batch
     newBatchBtn.addEventListener('click', () => {
         // Reset state
-        state.candidates.files = []; state.candidates.blob = null; state.candidates.done = false;
-        state.evaluators.files = []; state.evaluators.blob = null; state.evaluators.done = false;
+        state.candidates.files = []; state.candidates.blob = null; state.candidates.done = false; state.candidates.jobId = shortId();
+        state.evaluators.files = []; state.evaluators.blob = null; state.evaluators.done = false; state.evaluators.jobId = shortId();
         mergeBlob = null;
 
         // Reset file lists
@@ -374,6 +391,8 @@ function setupMergeFlow() {
         document.getElementById('merge-title').textContent = 'Merging…';
         document.getElementById('merge-sub').textContent = 'Processing both CSVs, please wait';
         document.getElementById('merge-prog-fill').style.width = '0%';
+        document.getElementById('merge-prog-label').textContent = '0%';
+        document.getElementById('merge-elapsed').textContent = 'Elapsed: 0s';
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });

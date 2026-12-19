@@ -17,12 +17,13 @@ def validate_part1(data):
         warnings.append("Barcode not decoded (Primary Key missing)")
         
     # 2. Branch Code
-    br_omr = clean_string(data.get("Branch Code (OMR)"))
+    br_omr_raw = data.get("Branch Code (OMR)") or ""
+    br_omr = clean_string(br_omr_raw)
     br_hw = clean_string(data.get("Branch Code (Handwritten)"))
-    if "?" in data.get("Branch Code (OMR)", ""):
+    if "?" in br_omr_raw:
         status = "WARNING" if status != "FAIL" else "FAIL"
         warnings.append("Branch Code OMR has blank columns")
-    if "X" in data.get("Branch Code (OMR)", ""):
+    if "X" in br_omr_raw:
         status = "WARNING" if status != "FAIL" else "FAIL"
         warnings.append("Branch Code OMR has multiple marks")
     if br_omr != br_hw:
@@ -30,12 +31,13 @@ def validate_part1(data):
         warnings.append(f"Branch Code mismatch: OMR={br_omr} vs Handwritten={br_hw}")
         
     # 3. Paper Code
-    pc_omr = clean_string(data.get("Paper Code (OMR)"))
+    pc_omr_raw = data.get("Paper Code (OMR)") or ""
+    pc_omr = clean_string(pc_omr_raw)
     pc_hw = clean_string(data.get("Paper Code (Handwritten)"))
-    if "?" in data.get("Paper Code (OMR)", ""):
+    if "?" in pc_omr_raw:
         status = "WARNING" if status != "FAIL" else "FAIL"
         warnings.append("Paper Code OMR has blank columns")
-    if "X" in data.get("Paper Code (OMR)", ""):
+    if "X" in pc_omr_raw:
         status = "WARNING" if status != "FAIL" else "FAIL"
         warnings.append("Paper Code OMR has multiple marks")
     if pc_omr != pc_hw:
@@ -43,12 +45,13 @@ def validate_part1(data):
         warnings.append(f"Paper Code mismatch: OMR={pc_omr} vs Handwritten={pc_hw}")
         
     # 4. Enrollment Number
-    en_omr = clean_string(data.get("Enrollment Number (OMR)"))
+    en_omr_raw = data.get("Enrollment Number (OMR)") or ""
+    en_omr = clean_string(en_omr_raw)
     en_hw = clean_string(data.get("Enrollment Number (Handwritten)"))
-    if "?" in data.get("Enrollment Number (OMR)", ""):
+    if "?" in en_omr_raw:
         status = "WARNING" if status != "FAIL" else "FAIL"
         warnings.append("Enrollment Number OMR has blank columns")
-    if "X" in data.get("Enrollment Number (OMR)", ""):
+    if "X" in en_omr_raw:
         status = "WARNING" if status != "FAIL" else "FAIL"
         warnings.append("Enrollment Number OMR has multiple marks")
     if en_omr != en_hw:
@@ -79,12 +82,13 @@ def validate_part3(data):
         warnings.append("Barcode not decoded (Primary Key missing)")
         
     # 1. Head Valuer Marks
-    hvm_omr = clean_string(data.get("Head Valuer Marks (OMR)"))
+    hvm_omr_raw = data.get("Head Valuer Marks (OMR)") or ""
+    hvm_omr = clean_string(hvm_omr_raw)
     hvm_hw = clean_string(data.get("Head Valuer Marks (Handwritten)"))
-    if "?" in data.get("Head Valuer Marks (OMR)", ""):
+    if "?" in hvm_omr_raw:
         status = "WARNING" if status != "FAIL" else "FAIL"
         warnings.append("Head Valuer Marks OMR has blank columns")
-    if "X" in data.get("Head Valuer Marks (OMR)", ""):
+    if "X" in hvm_omr_raw:
         status = "WARNING" if status != "FAIL" else "FAIL"
         warnings.append("Head Valuer Marks OMR has multiple marks")
     if hvm_omr != hvm_hw:
@@ -92,12 +96,13 @@ def validate_part3(data):
         warnings.append(f"Head Valuer Marks mismatch: OMR={hvm_omr} vs Handwritten={hvm_hw}")
         
     # 2. Valuer Marks
-    vm_omr = clean_string(data.get("Valuer Marks (OMR)"))
+    vm_omr_raw = data.get("Valuer Marks (OMR)") or ""
+    vm_omr = clean_string(vm_omr_raw)
     vm_hw = clean_string(data.get("Valuer Marks (Handwritten)"))
-    if "?" in data.get("Valuer Marks (OMR)", ""):
+    if "?" in vm_omr_raw:
         status = "WARNING" if status != "FAIL" else "FAIL"
         warnings.append("Valuer Marks OMR has blank columns")
-    if "X" in data.get("Valuer Marks (OMR)", ""):
+    if "X" in vm_omr_raw:
         status = "WARNING" if status != "FAIL" else "FAIL"
         warnings.append("Valuer Marks OMR has multiple marks")
     if vm_omr != vm_hw:
@@ -116,12 +121,13 @@ def validate_part3(data):
         pass
         
     # 4. Answer Book Sr No
-    abs_omr = clean_string(data.get("Answer Book Sr No (OMR)"))
+    abs_omr_raw = data.get("Answer Book Sr No (OMR)") or ""
+    abs_omr = clean_string(abs_omr_raw)
     abs_hw = clean_string(data.get("Answer Book Sr No (Handwritten)"))
-    if "?" in data.get("Answer Book Sr No (OMR)", ""):
+    if "?" in abs_omr_raw:
         status = "WARNING" if status != "FAIL" else "FAIL"
         warnings.append("Answer Book Sr No OMR has blank columns")
-    if "X" in data.get("Answer Book Sr No (OMR)", ""):
+    if "X" in abs_omr_raw:
         status = "WARNING" if status != "FAIL" else "FAIL"
         warnings.append("Answer Book Sr No OMR has multiple marks")
     if abs_omr != abs_hw:
